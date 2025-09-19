@@ -1,0 +1,19 @@
+<svg width="800" height="600" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- House Body -->
+  <rect x="200" y="250" width="400" height="250" fill="#333333"/>
+  <path d="M200 250 L400 150 L600 250 H200Z" fill="#555555"/>
+
+  <!-- Windows -->
+  <rect class="window" x="250" y="300" width="70" height="70" fill="#FFD700" opacity="0.3"/>
+  <rect class="window" x="480" y="300" width="70" height="70" fill="#FFD700" opacity="0.3"/>
+  <rect class="window" x="365" y="400" width="70" height="70" fill="#FFD700" opacity="0.3"/>
+
+  <!-- IoT Waves (placeholder circles) -->
+  <circle class="wave" cx="400" cy="200" r="20" stroke="#00BFFF" stroke-width="3" fill="none" opacity="0"/>
+  <circle class="wave" cx="400" cy="200" r="20" stroke="#00BFFF" stroke-width="3" fill="none" opacity="0"/>
+  <circle class="wave" cx="400" cy="200" r="20" stroke="#00BFFF" stroke-width="3" fill="none" opacity="0"/>
+
+  <!-- Sensor Dots -->
+  <circle class="sensor-dot" cx="220" cy="350" r="3" fill="#FF0000"/>
+  <circle class="sensor-dot" cx="580" cy="350" r="3" fill="#FF0000"/>
+</svg>
