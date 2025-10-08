@@ -16,9 +16,7 @@ import { useGSAP, useHoverAnimation } from '@/hooks/useGSAP'
 import GSAPAnimations from '@/lib/gsap-utils'
 import gsap from 'gsap'
 
-const SmartHomeAnimation = dynamic(() => import('./SmartHomeAnimation'), {
-  ssr: false,
-})
+
 
 export default function Hero() {
   const containerRef = useRef<HTMLElement>(null)
@@ -328,9 +326,16 @@ export default function Hero() {
                   </div>
                 </div>
                 
-                {/* Main smart home animation */}
+                {/* Main smart home video */}
                 <div className="relative z-10 w-96 h-96 flex items-center justify-center">
-                  <SmartHomeAnimation />
+                  <video
+                    src="/assets/PixVerse_V5_Image_Text_360P_creater_a_3d_intar.mp4"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover rounded-lg"
+                  />
                 </div>
               </div>
 
