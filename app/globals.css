@@ -1,49 +1,45 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
-
-  body {
-    font-family: 'Inter', sans-serif;
-  }
+:root {
+  --bg: #eef1f8; --ink: #101631; --muted: #535b7a; --glass: rgb(255 255 255 / .72); --line: rgb(16 22 49 / .1);
+  --accent: #3656d8; --accent2: #7048dd; --lamp: #e8912f; --ok: #0f7d5c; --bad: #cc2946;
+  --use: #2a78d6; --solar: #c07c00; --third: #178a62;
 }
+.dark {
+  --bg: #0b1020; --ink: #eef1ff; --muted: #9aa3c7; --glass: rgb(255 255 255 / .055); --line: rgb(190 200 255 / .13);
+  --accent: #8ea8ff; --accent2: #b198ff; --lamp: #ffb45c; --ok: #3dd6a5; --bad: #ff6b81;
+  --use: #3987e5; --solar: #c98500; --third: #199e70;
+}
+@theme inline {
+  --color-bg: var(--bg); --color-ink: var(--ink); --color-muted: var(--muted); --color-glass: var(--glass); --color-line: var(--line);
+  --color-accent: var(--accent); --color-accent2: var(--accent2); --color-lamp: var(--lamp); --color-ok: var(--ok); --color-bad: var(--bad);
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-display: "Sora Variable", system-ui, sans-serif;
+}
+body {
+  background: radial-gradient(60rem 40rem at 90% -10%, rgb(112 72 221 / .2), transparent 60%),
+    radial-gradient(50rem 40rem at -10% 30%, rgb(54 86 216 / .17), transparent 60%), var(--bg);
+  background-attachment: fixed; color: var(--ink); font-family: var(--font-sans); min-height: 100dvh;
+}
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -.02em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @layer components {
-  .btn-primary {
-    @apply bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
-  }
-
-  .btn-secondary {
-    @apply bg-gray-200 hover:bg-gray-300 text-gray-900 font-semibold py-3 px-6 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2;
-  }
-
-  .card {
-    @apply bg-white rounded-xl shadow-lg p-6 transition-shadow duration-300 hover:shadow-xl;
-  }
-
-  .device-card {
-    @apply bg-gradient-to-br from-white to-gray-50 rounded-xl p-6 border border-gray-200 hover:border-primary-300 transition-all duration-300 hover:shadow-lg;
-  }
+.glass { background: var(--glass); border: 1px solid var(--line); border-radius: 1.5rem; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .6rem 1.15rem; font-weight: 700; font-size: .875rem; border: 1px solid var(--line); background: var(--glass); cursor: pointer; transition: border-color .2s, box-shadow .3s; }
+.btn:hover { border-color: var(--accent); box-shadow: 0 0 24px -8px var(--accent); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: linear-gradient(110deg, #3656d8, #7048dd); color: #fff; border-color: transparent; }
+.btn-danger { background: #c4203e; color: #fff; border-color: transparent; }
+.btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .22), transparent 70%); transform: translateX(-120%); transition: transform .6s; }
+.btn:hover::after { transform: translateX(120%); }
+.field { width: 100%; min-width: 0; border-radius: .9rem; border: 1px solid var(--line); background: var(--glass); padding: .65rem .9rem; color: var(--ink); }
+.field option { color: #101631; }
+input[type="range"] { width: 100%; accent-color: var(--accent); height: 1.75rem; cursor: pointer; }
+.roomglow { transition: opacity .7s ease; }
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }

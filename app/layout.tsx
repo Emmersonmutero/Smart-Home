@@ -1,33 +1,27 @@
-import type { Metadata } from 'next'
-import './globals.css'
-import Navbar from '@/components/Navbar'
-import Footer from '@/components/Footer'
-import { Toaster } from 'react-hot-toast'
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/sora";
+import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: 'SmartHome Pro - Intelligent Living Solutions',
-  description: 'Transform your home with cutting-edge smart technology. Control lights, security, climate, and more from anywhere.',
-  keywords: 'smart home, IoT, home automation, smart devices, intelligent living',
-  icons: {
-    icon: '/favicon.svg',
-  },
-}
+  title: "SmartHome Pro",
+  description: "Monitor and control your lights, locks, cameras, climate and energy, and browse sample smart home devices.",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon.svg", apple: "/apple-icon.png" },
+  appleWebApp: { capable: true, title: "SmartHome Pro", statusBarStyle: "black-translucent" },
+};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0b1020" };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+// Applies the saved theme before first paint to avoid a flash.
+const theme = `try{if(localStorage.getItem("shai.theme")!=="light")document.documentElement.classList.add("dark")}catch(e){document.documentElement.classList.add("dark")}`;
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="bg-gray-50">
-        <Navbar />
-        <main className="min-h-screen">
-          {children}
-        </main>
-        <Footer />
-        <Toaster position="top-right" />
-      </body>
+      <head><script dangerouslySetInnerHTML={{ __html: theme }} /></head>
+      <body><Providers>{children}</Providers></body>
     </html>
-  )
+  );
 }

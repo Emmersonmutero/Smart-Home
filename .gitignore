@@ -8,17 +8,19 @@
 /.next/
 /out/
 
+# Local gateway runtime data
+/.data/
+
 # Runtime data
 pids
 *.pid
 *.seed
 *.pid.lock
 
-# Environment variables
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Environment variables (never commit secrets)
+.env
+.env.*
+!.env.example
 
 # Logs
 npm-debug.log*
