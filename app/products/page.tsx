@@ -1,249 +1,145 @@
-'use client'
-import { useState } from 'react'
-import Image from 'next/image'
-import { motion } from 'framer-motion'
-import { StarIcon, ShoppingCartIcon, FunnelIcon } from '@heroicons/react/24/outline'
-import { StarIcon as StarSolid } from '@heroicons/react/24/solid'
-import { useStore } from '@/store/useStore'
-import Link from 'next/link'
+"use client";
+import { ShoppingCart } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { useHome } from "@/lib/client/home";
+import { formatPrice, PRODUCT_CATEGORIES, PRODUCTS, type ProductCategory } from "@/lib/products";
+import { useStore } from "@/store/useStore";
 
-// Mock products data
-const allProducts = [
-  {
-    id: 1,
-    name: 'Smart Hub Pro',
-    category: 'Central Control',
-    price: 299.99,
-    originalPrice: 349.99,
-    rating: 4.9,
-    reviews: 1247,
-    image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-    description: 'Complete smart home control center with AI-powered automation and voice control.',
-    features: ['Voice Control', 'AI Automation', 'Cloud Sync', '24/7 Support'],
-    inStock: true,
-  },
-  {
-    id: 2,
-    name: 'Smart Security System',
-    category: 'Security',
-    price: 449.99,
-    originalPrice: 499.99,
-    rating: 4.8,
-    reviews: 892,
-    image: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-    description: '360° home security with smart cameras, motion sensors, and instant alerts.',
-    features: ['HD Cameras', 'Motion Detection', 'Night Vision', 'Mobile Alerts'],
-    inStock: true,
-  },
-  {
-    id: 3,
-    name: 'Smart Lighting Kit',
-    category: 'Lighting',
-    price: 159.99,
-    originalPrice: 199.99,
-    rating: 4.7,
-    reviews: 2156,
-    image: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-    description: 'Color-changing smart bulbs with scheduling and mood lighting presets.',
-    features: ['16M Colors', 'Voice Control', 'Scheduling', 'Energy Saving'],
-    inStock: true,
-  },
-  {
-    id: 4,
-    name: 'Smart Thermostat Pro',
-    category: 'Climate Control',
-    price: 249.99,
-    originalPrice: null,
-    rating: 4.6,
-    reviews: 543,
-    image: '../public/assets/smartHome.svg',
-    description: 'Energy-efficient climate control with learning algorithms and remote access.',
-    features: ['Learning AI', 'Energy Saving', 'Remote Control', 'Weather Integration'],
-    inStock: true,
-  },
-  {
-    id: 5,
-    name: 'Smart Door Lock',
-    category: 'Security',
-    price: 199.99,
-    originalPrice: 229.99,
-    rating: 4.5,
-    reviews: 324,
-    image: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-    description: 'Keyless entry with fingerprint recognition and mobile app control.',
-    features: ['Fingerprint Access', 'Mobile Control', 'Guest Codes', 'Auto-lock'],
-    inStock: false,
-  },
-  {
-    id: 6,
-    name: 'Smart Smoke Detector',
-    category: 'Security',
-    price: 89.99,
-    originalPrice: null,
-    rating: 4.8,
-    reviews: 756,
-    image: 'https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-    description: 'Advanced smoke and CO detection with smartphone notifications.',
-    features: ['Dual Detection', 'Phone Alerts', 'Self-Testing', 'Long Battery'],
-    inStock: true,
-  },
-]
-
-const categories = ['All', 'Central Control', 'Security', 'Lighting', 'Climate Control']
-const sortOptions = ['Popular', 'Price: Low to High', 'Price: High to Low', 'Rating']
+type SortOption = "name" | "price-asc" | "price-desc";
 
 export default function ProductsPage() {
-  const [selectedCategory, setSelectedCategory] = useState('All')
-  const [sortBy, setSortBy] = useState('Popular')
-  const [showFilters, setShowFilters] = useState(false)
-  const { addToCart } = useStore()
+  const [selectedCategory, setSelectedCategory] = useState<"All" | ProductCategory>("All");
+  const [sortBy, setSortBy] = useState<SortOption>("name");
+  const addToCart = useStore((s) => s.addToCart);
+  const { toast } = useHome();
 
-  const filteredProducts = allProducts.filter(product => 
-    selectedCategory === 'All' || product.category === selectedCategory
-  )
+  const filtered = PRODUCTS.filter(
+    (p) => selectedCategory === "All" || p.category === selectedCategory
+  );
 
-  const sortedProducts = [...filteredProducts].sort((a, b) => {
-    switch (sortBy) {
-      case 'Price: Low to High':
-        return a.price - b.price
-      case 'Price: High to Low':
-        return b.price - a.price
-      case 'Rating':
-        return b.rating - a.rating
-      default:
-        return b.reviews - a.reviews // Popular = most reviews
-    }
-  })
+  const sorted = [...filtered].sort((a, b) => {
+    if (sortBy === "price-asc") return a.priceCents - b.priceCents;
+    if (sortBy === "price-desc") return b.priceCents - a.priceCents;
+    return a.name.localeCompare(b.name);
+  });
 
-  const handleAddToCart = (product: any) => {
-    addToCart({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.image,
-    })
-  }
+  const handleAdd = (id: number, name: string) => {
+    addToCart(id, 1);
+    toast(`${name} added to cart (sample catalog)`);
+  };
 
   return (
-    <div className="bg-gray-50 min-h-screen">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Smart Home Products</h1>
-          <p className="text-lg text-gray-600">Discover our complete range of intelligent home solutions</p>
+    <div className="min-h-dvh flex flex-col">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-accent">Sample catalog</p>
+            <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">SmartHome Pro Store</h1>
+            <p className="mt-2 max-w-xl text-muted">
+              Sample product listings and placeholder prices. Checkout runs in Stripe test mode only — no real orders or charges are processed.
+            </p>
+          </div>
+          <Link href="/cart" className="btn self-start sm:self-auto">
+            <ShoppingCart size={16} />
+            View cart
+          </Link>
         </div>
 
-        {/* Filters and Sort */}
-        <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-            >
-              <FunnelIcon className="h-5 w-5" />
-              Filters
-            </button>
-            <div className="flex flex-wrap gap-2">
-              {categories.map((category) => (
-                <button
-                  key={category}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                    selectedCategory === category
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-300'
-                  }`}
-                >
-                  {category}
-                </button>
-              ))}
-            </div>
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+            {PRODUCT_CATEGORIES.map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={selectedCategory === category}
+                onClick={() => setSelectedCategory(category)}
+                className={`btn !py-2 ${selectedCategory === category ? "btn-primary" : ""}`}
+              >
+                {category}
+              </button>
+            ))}
           </div>
 
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-          >
-            {sortOptions.map((option) => (
-              <option key={option} value={option}>{option}</option>
-            ))}
-          </select>
+          <label className="flex items-center gap-2 text-sm text-muted">
+            <span className="shrink-0">Sort by</span>
+            <select
+              aria-label="Sort products"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="field !w-auto !py-2 text-sm"
+            >
+              <option value="name">Name (A–Z)</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </label>
         </div>
 
-        {/* Products Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {sortedProducts.map((product, index) => (
-            <Link key={product.id} href={`/products/${product.id}`}>
-              <motion.div
-                initial={{ opacity: 0, y: 50 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="card group hover:scale-105 transition-transform duration-300"
-              >
-                <div className="aspect-w-16 aspect-h-9 mb-4 overflow-hidden rounded-lg">
-                  <Image
-                    src={product.image}
-                    alt={product.name}
-                    width={400}
-                    height={300}
-                    className="w-full h-48 object-cover group-hover:opacity-90 transition-opacity"
-                  />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {sorted.map((product) => (
+            <article key={product.id} className="glass group flex min-w-0 flex-col overflow-hidden p-4 transition-shadow duration-300 hover:shadow-[0_0_50px_-22px_var(--accent)]">
+              <Link href={`/products/${product.id}`} className="block overflow-hidden rounded-2xl border border-line/60 bg-ink/5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={encodeURI(product.image)}
+                  alt={product.name}
+                  className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </Link>
+
+              <div className="mt-4 flex flex-1 flex-col gap-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-accent">{product.category}</span>
+                  <span className={product.inStock ? "text-ok" : "text-muted"}>
+                    {product.inStock ? "Sample · Available" : "Out of stock"}
+                  </span>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-primary-600">{product.category}</span>
-                    <div className="flex items-center gap-1">
-                      <StarSolid className="h-4 w-4 text-yellow-400" />
-                      <span className="text-sm text-gray-600">{product.rating}</span>
-                      <span className="text-sm text-gray-400">({product.reviews})</span>
-                    </div>
-                  </div>
-
-                  <h3 className="text-lg font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
+                <h2 className="text-lg font-semibold leading-snug">
+                  <Link href={`/products/${product.id}`} className="hover:text-accent transition-colors">
                     {product.name}
-                  </h3>
+                  </Link>
+                </h2>
 
-                  <p className="text-sm text-gray-600 line-clamp-2">{product.description}</p>
+                <p className="text-sm text-muted flex-1">{product.description}</p>
 
-                  <div className="flex flex-wrap gap-2">
-                    {product.features.slice(0, 2).map((feature) => (
-                      <span
-                        key={feature}
-                        className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800"
-                      >
-                        {feature}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-2xl font-bold text-gray-900">${product.price}</span>
-                      {product.originalPrice && (
-                        <span className="text-lg text.gray-500 line-through">${product.originalPrice}</span>
-                      )}
-                    </div>
-                    <button
-                      onClick={() => handleAddToCart(product)}
-                      disabled={!product.inStock}
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-                        product.inStock
-                          ? 'bg-primary-600 text-white hover:bg-primary-700'
-                          : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                      }`}
+                <div className="flex flex-wrap gap-1.5">
+                  {product.features.slice(0, 2).map((feature) => (
+                    <span
+                      key={feature}
+                      className="rounded-full border border-line bg-ink/5 px-2.5 py-0.5 text-xs font-medium text-muted"
                     >
-                      <ShoppingCartIcon className="h-4 w-4" />
-                      {product.inStock ? 'Add to Cart' : 'Out of Stock'}
-                    </button>
-                  </div>
+                      {feature}
+                    </span>
+                  ))}
                 </div>
-              </motion.div>
-            </Link>
+
+                <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-4">
+                  <div>
+                    <p className="font-display text-2xl font-semibold tabular-nums">
+                      {formatPrice(product.priceCents)}
+                    </p>
+                    <p className="text-[11px] text-muted">Sample price</p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!product.inStock}
+                    onClick={() => handleAdd(product.id, product.name)}
+                    className={`btn ${product.inStock ? "btn-primary" : ""}`}
+                  >
+                    <ShoppingCart size={16} />
+                    {product.inStock ? "Add to cart" : "Unavailable"}
+                  </button>
+                </div>
+              </div>
+            </article>
           ))}
         </div>
-      </div>
+      </main>
+      <SiteFooter />
     </div>
-  )
+  );
 }

@@ -1,297 +1,139 @@
-'use client'
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import {
-  ChatBubbleLeftRightIcon,
-  PhoneIcon,
-  EnvelopeIcon,
-  DocumentTextIcon,
-  QuestionMarkCircleIcon,
-  ChevronDownIcon,
-} from '@heroicons/react/24/outline'
+"use client";
+import { ChevronDown, HelpCircle, Search } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
-const faqs = [
+const FAQS = [
   {
-    id: 1,
-    question: 'How do I set up my smart home system?',
-    answer: 'Setting up your smart home system is easy! Start by unboxing your Smart Hub Pro and connecting it to your Wi-Fi network using our mobile app. The app will guide you through adding your devices one by one. Most devices connect automatically using our Smart Discover feature.',
+    id: "demo",
+    question: "How does the demo home work without accounts or API keys?",
+    answer:
+      "When no Firebase or gateway environment variables are configured, SmartHome Pro runs a browser-based simulation. You can toggle lights, adjust thermostats, test scenes, and explore role-based views (owner, family, guest) locally in your browser.",
   },
   {
-    id: 2,
-    question: 'What devices are compatible with SmartHome Pro?',
-    answer: 'SmartHome Pro is compatible with over 1000+ devices from major brands including Philips Hue, Nest, Ring, Ecobee, and many more. Our system supports WiFi, Zigbee, Z-Wave, and Matter protocols to ensure maximum compatibility.',
+    id: "assistant",
+    question: "Does the assistant use AI or learn my habits?",
+    answer:
+      "No. The built-in assistant matches a fixed set of phrases locally in code—it is not a large language model and does not train on your behaviour. Unlock commands always require confirmation before running.",
   },
   {
-    id: 3,
-    question: 'How secure is my smart home data?',
-    answer: 'Security is our top priority. All data is encrypted end-to-end using AES-256 encryption. Your personal information never leaves your local network unless you explicitly choose cloud backup. We also provide regular security updates and 24/7 monitoring.',
+    id: "offline",
+    question: "What happens if my connection drops?",
+    answer:
+      "The dashboard displays the last known device state when offline. Safety-sensitive actions—locks, alarm mode changes, and scenes—are never queued while offline.",
   },
   {
-    id: 4,
-    question: 'Can I control my devices when away from home?',
-    answer: 'Yes! With our cloud connectivity feature, you can control all your smart devices from anywhere in the world using our mobile app. You can monitor security cameras, adjust temperature, control lights, and receive notifications in real-time.',
+    id: "gateway",
+    question: "How do I connect real devices?",
+    answer:
+      "Real devices require configuring Firebase Authentication/Firestore and running the Node WebSocket + MQTT gateway (server/) with MQTT_URL pointed at your TLS-secured MQTT broker. Devices publish and subscribe on smarthome/{HOME_ID}/devices/{id}/... topics.",
   },
   {
-    id: 5,
-    question: 'What happens if my internet goes down?',
-    answer: 'Your smart home system will continue to work locally even without internet. Automated schedules, local sensor triggers, and device-to-device communication will continue functioning. Only remote access and cloud features require internet connectivity.',
-  },
-]
-
-const supportChannels = [
-  {
-    name: 'Live Chat',
-    description: 'Get instant help from our support team',
-    icon: ChatBubbleLeftRightIcon,
-    action: 'Start Chat',
-    available: 'Available 24/7',
-    color: 'text-blue-600 bg-blue-100',
+    id: "store",
+    question: "Are the store products and prices real?",
+    answer:
+      "No. The store currently shows sample products and placeholder prices. Stripe checkout is locked to test mode (sk_test_ keys only), and live keys are rejected by the server.",
   },
   {
-    name: 'Phone Support',
-    description: 'Speak directly with our experts',
-    icon: PhoneIcon,
-    action: 'Call Now',
-    available: '9 AM - 9 PM EST',
-    color: 'text-green-600 bg-green-100',
+    id: "alarm",
+    question: "Is SmartHome Pro a certified alarm system?",
+    answer:
+      "No. SmartHome Pro is not a certified security alarm system and does not contact emergency services.",
   },
-  {
-    name: 'Email Support',
-    description: 'Send us a detailed message',
-    icon: EnvelopeIcon,
-    action: 'Send Email',
-    available: '24-48 hour response',
-    color: 'text-purple-600 bg-purple-100',
-  },
-  {
-    name: 'Documentation',
-    description: 'Browse our comprehensive guides',
-    icon: DocumentTextIcon,
-    action: 'View Docs',
-    available: 'Always available',
-    color: 'text-orange-600 bg-orange-100',
-  },
-]
+];
 
 export default function SupportPage() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
-  const [chatOpen, setChatOpen] = useState(false)
+  const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState<string | null>("demo");
 
-  const toggleFaq = (id: number) => {
-    setOpenFaq(openFaq === id ? null : id)
-  }
+  const filtered = FAQS.filter((faq) => {
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return faq.question.toLowerCase().includes(q) || faq.answer.toLowerCase().includes(q);
+  });
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <QuestionMarkCircleIcon className="mx-auto h-16 w-16 text-primary-600 mb-4" />
-            <h1 className="text-4xl font-bold text-gray-900 mb-4">How can we help you?</h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Find answers to common questions or get in touch with our expert support team
-            </p>
-          </motion.div>
+    <div className="min-h-dvh flex flex-col">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
+        <div className="text-center">
+          <span className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-accent/15 text-accent">
+            <HelpCircle size={28} />
+          </span>
+          <h1 className="text-3xl font-semibold sm:text-4xl">Support &amp; FAQ</h1>
+          <p className="mx-auto mt-3 max-w-xl text-muted">
+            Answers about how the dashboard, phrase-matching assistant, demo simulation, and test-mode store work.
+          </p>
         </div>
 
-        {/* Search Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="max-w-2xl mx-auto mb-12"
-        >
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search for help topics..."
-              className="w-full px-6 py-4 text-lg border border-gray-300 rounded-full focus:ring-2 focus:ring-primary-500 focus:border-primary-500 shadow-sm"
-            />
-            <button className="absolute right-2 top-2 px-6 py-2 bg-primary-600 text-white rounded-full hover:bg-primary-700 transition-colors">
-              Search
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Support Channels */}
-        <div className="mb-16">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="text-2xl font-bold text-gray-900 text-center mb-8"
-          >
-            Get Support
-          </motion.h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {supportChannels.map((channel, index) => (
-              <motion.div
-                key={channel.name}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.4 + index * 0.1 }}
-                className="card text-center hover:scale-105 transition-transform duration-300"
-              >
-                <div className={`inline-flex items-center justify-center w-12 h-12 rounded-lg ${channel.color} mb-4`}>
-                  <channel.icon className="h-6 w-6" />
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">{channel.name}</h3>
-                <p className="text-gray-600 text-sm mb-4">{channel.description}</p>
-                <p className="text-xs text-gray-500 mb-4">{channel.available}</p>
-                <button
-                  onClick={() => {
-                    if (channel.name === 'Live Chat') {
-                      setChatOpen(true)
-                    }
-                  }}
-                  className="btn-primary text-sm"
-                >
-                  {channel.action}
-                </button>
-              </motion.div>
-            ))}
-          </div>
+        <div className="relative mx-auto mt-8 max-w-xl">
+          <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={18} />
+          <input
+            type="search"
+            aria-label="Search help topics"
+            placeholder="Search help topics..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="field !rounded-full !pl-11 !pr-4 !py-3"
+          />
         </div>
 
-        {/* FAQ Section */}
-        <div className="max-w-4xl mx-auto">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            className="text-2xl font-bold text-gray-900 text-center mb-8"
-          >
-            Frequently Asked Questions
-          </motion.h2>
-          <div className="space-y-4">
-            {faqs.map((faq, index) => (
-              <motion.div
-                key={faq.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.6 + index * 0.1 }}
-                className="bg-white rounded-lg shadow-sm border border-gray-200"
-              >
-                <button
-                  onClick={() => toggleFaq(faq.id)}
-                  className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
-                >
-                  <h3 className="text-lg font-medium text-gray-900">{faq.question}</h3>
-                  <ChevronDownIcon
-                    className={`h-5 w-5 text-gray-500 transform transition-transform duration-200 ${
-                      openFaq === faq.id ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                {openFaq === faq.id && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="px-6 pb-4"
+        <section className="mt-10 space-y-3" aria-label="Frequently asked questions">
+          {filtered.length === 0 ? (
+            <div className="glass p-6 text-center text-muted">
+              No matching help topics found. Try clearing your search.
+            </div>
+          ) : (
+            filtered.map((faq) => {
+              const open = openId === faq.id;
+              return (
+                <div key={faq.id} className="glass overflow-hidden">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpenId(open ? null : faq.id)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-4 p-5 text-left"
                   >
-                    <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
-                  </motion.div>
-                )}
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-        {/* Contact Form */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
-          className="max-w-2xl mx-auto mt-16"
-        >
-          <div className="bg-white rounded-lg shadow-sm p-8">
-            <h3 className="text-xl font-bold text-gray-900 mb-6">Still need help? Contact us</h3>
-            <form className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
-                  <input
-                    type="text"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                    placeholder="Your name"
-                  />
+                    <h2 className="text-base font-semibold">{faq.question}</h2>
+                    <ChevronDown
+                      size={18}
+                      className={`shrink-0 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                  {open && (
+                    <div className="border-t border-line px-5 pb-5 pt-4 text-sm leading-relaxed text-muted">
+                      {faq.answer}
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                  <input
-                    type="email"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                    placeholder="your@email.com"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Subject</label>
-                <input
-                  type="text"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                  placeholder="How can we help?"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Message</label>
-                <textarea
-                  rows={6}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                  placeholder="Please describe your issue in detail..."
-                />
-              </div>
-              <button type="submit" className="w-full btn-primary">
-                Send Message
-              </button>
-            </form>
-          </div>
-        </motion.div>
-      </div>
+              );
+            })
+          )}
+        </section>
 
-      {/* Chat Widget */}
-      {chatOpen && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="fixed bottom-6 right-6 w-80 h-96 bg-white rounded-lg shadow-xl border border-gray-200 z-50"
-        >
-          <div className="bg-primary-600 text-white p-4 rounded-t-lg flex items-center justify-between">
-            <h4 className="font-semibold">Live Support</h4>
-            <button
-              onClick={() => setChatOpen(false)}
-              className="text-white hover:text-gray-200"
-            >
-              ×
-            </button>
+        <section className="glass mt-12 p-6 sm:p-8 text-center">
+          <h2 className="text-xl font-semibold">Explore the app</h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm text-muted">
+            Direct phone, email, live-chat, and warranty channels are not configured yet. You can test the app directly or review our draft legal pages below.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/login" className="btn btn-primary">
+              Open demo home
+            </Link>
+            <Link href="/products" className="btn">
+              Browse sample store
+            </Link>
+            <Link href="/privacy" className="btn">
+              Privacy (Draft)
+            </Link>
+            <Link href="/terms" className="btn">
+              Terms (Draft)
+            </Link>
           </div>
-          <div className="p-4 h-64 overflow-y-auto bg-gray-50">
-            <div className="text-center text-gray-600 text-sm">
-              <p className="mb-2">👋 Hi! I&apos;m here to help.</p>
-              <p>How can I assist you today?</p>
-            </div>
-          </div>
-          <div className="p-4 border-t">
-            <div className="flex gap-2">
-              <input
-                type="text"
-                placeholder="Type your message..."
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
-              />
-              <button className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm">
-                Send
-              </button>
-            </div>
-          </div>
-        </motion.div>
-      )}
+        </section>
+      </main>
+      <SiteFooter />
     </div>
-  )
+  );
 }
