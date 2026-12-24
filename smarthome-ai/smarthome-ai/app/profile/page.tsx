@@ -1,6 +1,7 @@
 "use client";
 import { Fingerprint } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { InstallButton } from "@/components/install";
 import { Shell } from "@/components/shell";
 import { Card, Stagger } from "@/components/ui";
 import { useAuth } from "@/lib/client/auth";
@@ -33,6 +34,7 @@ function Profile() {
           <div className="grid gap-2">
             <button className="btn" onClick={attempt(addPasskey, "Biometric sign-in added")}><Fingerprint size={16} />Add biometric sign-in</button>
             <button className="btn" onClick={attempt(() => enablePush(token))}>Turn on notifications</button>
+            <InstallButton />
             {!demo && <button className="btn" onClick={attempt(() => reset(user!.email), "Reset link sent")}>Change password by email</button>}
           </div>
           <p className="mt-3 text-sm text-muted">Biometric sign-in uses a passkey. Your fingerprint or face never leaves your device.</p>

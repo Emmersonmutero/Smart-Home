@@ -5,7 +5,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Providers } from "@/components/providers";
 
-export const metadata: Metadata = { title: "SmartHome AI", description: "Monitor and control your lights, locks, cameras, climate and energy.", manifest: "/manifest.webmanifest", icons: "/icon.svg" };
+export const metadata: Metadata = { title: "SmartHome AI", description: "Monitor and control your lights, locks, cameras, climate and energy.", manifest: "/manifest.webmanifest", icons: { icon: "/icon.svg", apple: "/apple-icon.png" }, appleWebApp: { capable: true, title: "SmartHome", statusBarStyle: "black-translucent" } };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0b1020" };
 
 // Applies the saved theme before first paint to avoid a flash.

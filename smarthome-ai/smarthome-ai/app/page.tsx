@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FloorPlan } from "@/components/floorplan";
 import { gsap, useGSAP, motionOK } from "@/components/gsap";
+import { InstallButton } from "@/components/install";
 import { Logo, ThemeToggle } from "@/components/ui";
 import { seedState } from "@/lib/core/seed";
 import type { Device } from "@/lib/core/types";
@@ -55,7 +56,7 @@ export default function Landing() {
         <div>
           <h1 data-hero className="text-4xl font-semibold leading-tight sm:text-6xl">Your whole home, on one living map.</h1>
           <p data-hero className="mt-5 max-w-lg text-lg text-muted">SmartHome AI controls lights, locks, cameras, climate and energy, and shows what's happening room by room.</p>
-          <div data-hero className="mt-8 flex flex-wrap gap-3"><Link href="/login" className="btn btn-primary !px-6 !py-3">Open your home</Link><a href="#day" className="btn !px-6 !py-3">See a day with it</a></div>
+          <div data-hero className="mt-8 flex flex-wrap gap-3"><Link href="/login" className="btn btn-primary !px-6 !py-3">Open your home</Link><a href="#day" className="btn !px-6 !py-3">See a day with it</a><InstallButton /></div>
         </div>
         <div data-hero className="glass p-4 shadow-[0_0_90px_-30px_var(--accent2)]">
           <FloorPlan devices={devices} onToggle={toggle} />

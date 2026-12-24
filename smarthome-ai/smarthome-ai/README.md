@@ -15,6 +15,15 @@ Open http://localhost:3000 and choose **Sign in → Explore the demo home**. No 
 
 `npm test`, `npm run typecheck` and `npm run build` check the project.
 
+## Install as an app
+
+The deployed site (HTTPS) installs like an app, with its own icon and window:
+
+- **Android, Windows, Mac, Linux (Chrome or Edge):** press **Install app** on the home page or Profile.
+- **iPhone and iPad:** open the site in Safari, tap Share, then **Add to Home Screen**.
+
+The first install needs a browser; after that it opens from its icon. To test locally use `npm run build && npm start`.
+
 ## How it fits together
 
 ```

@@ -1,6 +1,7 @@
 "use client";
 import { MotionConfig } from "framer-motion";
 import { useEffect, type ReactNode } from "react";
+import "./install";
 import { AuthProvider } from "@/lib/client/auth";
 import { HomeProvider } from "@/lib/client/home";
 import { Toasts } from "./shell";
