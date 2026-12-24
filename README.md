@@ -1,62 +1,47 @@
-# 🏠 SmartHome Pro - Intelligent Living Solutions
+# SmartHome Pro
 
-A modern, responsive smart home website built with Next.js, React, and TailwindCSS. This platform provides users with product showcasing, device control simulation, e-commerce functionality, and comprehensive customer support.
+Smart home dashboard (Next.js 16 + React 19 + TypeScript + Tailwind 4) with a Node gateway for REST, WebSocket, and MQTT, plus a GSAP-animated landing page and a sample store wired to Stripe test mode.
 
-![SmartHome Pro Screenshot](https://via.placeholder.com/800x400/3B82F6/FFFFFF?text=SmartHome+Pro+Dashboard)
+## Run locally
 
-## ✨ Features
+Needs Node 22.19 or newer.
 
-### 🏡 Core Functionality
-- **Modern Responsive Design** - Beautiful UI/UX optimized for all devices
-- **Product Showcase** - Comprehensive catalog with detailed product pages
-- **Smart Dashboard** - Interactive device control and monitoring
-- **E-commerce Integration** - Full shopping cart and checkout experience
-- **User Authentication** - Secure login/register system
-- **Support Center** - FAQ, live chat, and contact forms
+```bash
+npm install
+npm run dev
+```
 
-### 🎯 Smart Home Features
-- **Device Control Simulation** - Control lights, thermostats, cameras, and security systems
-- **Real-time Status Updates** - Live device status and connectivity monitoring
-- **Room-based Organization** - Organize devices by rooms for better management
-- **Energy Monitoring** - Track energy usage and savings
-- **Automated Scenarios** - Smart home automation and scheduling
+Open http://localhost:3000 and choose **Sign in → Explore the demo home**. No accounts or keys are needed: the gateway starts its own MQTT broker and simulated devices, and deployed builds with no environment variables simulate a home directly in the browser.
 
-### 🛒 E-commerce Features
-- **Product Catalog** - Searchable and filterable product listings
-- **Shopping Cart** - Add, remove, and modify cart items
-- **Secure Checkout** - Integrated payment processing simulation
-- **Order Management** - Track orders and purchase history
-- **Customer Reviews** - Product ratings and testimonials
+Checks:
 
-## 🚀 Getting Started
+```bash
+npm run typecheck
+npm test
+npm run build
+```
 
-### Prerequisites
-- Node.js 18.x or later
-- npm or yarn package manager
+## Install as an app (PWA)
 
-### Installation
+The deployed site (HTTPS) installs like an app:
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/smarthome-pro.git
-   cd smarthome-pro
-   ```
+- **Android, Windows, Mac, Linux (Chrome or Edge):** press **Install app** on the landing page or Profile.
+- **iPhone and iPad:** open in Safari, tap **Share**, then **Add to Home Screen**.
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
+The service worker caches static same-origin pages and assets for offline viewing and never caches `/api/` or payment/checkout responses.
 
-3. **Start the development server**
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   ```
+## Sample store & Stripe (Test mode only)
 
-4. **Open your browser**
-   Navigate to [http://localhost:3000](http://localhost:3000) to see the application.
+Products in `lib/products.ts` are **sample catalog data** with placeholder prices. `app/api/stripe/checkout/route.ts` looks up prices on the server by product ID, validates positive integer quantities, and rejects live `sk_live_` Stripe keys so checkout only runs in test mode (`sk_test_...`).
 
-## 🏗️ Project Structure
+## Environment variables
+
+All variables are optional for browser demo mode. See `.env.example` for the full list covering Firebase, the Node gateway, MQTT, and Stripe test mode.
+
+## Limits
+
+- Demo mode has no security and stores data in the browser. Never connect it to real devices.
+- The built-in assistant matches a fixed set of phrases locally; it is not a large language model and does not learn preferences.
+- Offline mode shows the last known state. Lock, alarm, and scene commands are never queued offline.
+- `/privacy` and `/terms` are drafts pending owner review.
+- This is not a certified alarm system and does not contact emergency services.
