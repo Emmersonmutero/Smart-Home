@@ -23,7 +23,8 @@ export async function loadState(): Promise<HomeState> {
     // A real home starts without invented history.
     return { ...seed, energy: [], logs: [], notifications: [], devices: config.simulate ? seed.devices : [] };
   }
-  const state = { ...seed, alarm: home.data()!.alarm, emergency: home.data()!.emergency } as unknown as Record<string, unknown>;
+  const meta = home.data()!;
+  const state = { ...seed, alarm: meta.alarm, emergency: meta.emergency, home: meta.home } as unknown as Record<string, unknown>;
   for (const [field, name, key] of COLLECTIONS) {
     const snap = await db.collection(name).where("homeId", "==", config.homeId).get();
     const rows = snap.docs.map((d) => {
@@ -35,6 +36,8 @@ export async function loadState(): Promise<HomeState> {
     if (field === "energy") rows.sort((a, b) => String(a[key]).localeCompare(String(b[key])));
     state[field] = rows;
   }
+  const order: string[] = meta.roomOrder ?? [];
+  (state.rooms as { id: string }[]).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   return state as unknown as HomeState;
 }
 
@@ -62,5 +65,5 @@ export async function saveState(state: HomeState): Promise<void> {
     await batch.commit();
     for (const c of chunk) c.data ? written.set(c.path, c.json) : written.delete(c.path);
   }
-  await db.collection("homes").doc(config.homeId).set({ alarm: state.alarm, emergency: state.emergency });
+  await db.collection("homes").doc(config.homeId).set({ alarm: state.alarm, emergency: state.emergency, home: state.home ?? null, roomOrder: state.rooms.map((r) => r.id) });
 }

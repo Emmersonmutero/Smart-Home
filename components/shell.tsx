@@ -57,7 +57,7 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
           <button className="btn !p-2.5 lg:hidden" aria-label="Open menu" onClick={() => setMenu(true)}><Menu size={18} /></button>
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-2xl font-semibold">{title}</h1>
-            <p className="flex items-center gap-2 text-xs text-muted"><span className={`size-2 rounded-full ${LINK[link][1]}`} />{LINK[link][0]}, {role} access</p>
+            <p className="flex items-center gap-2 text-xs text-muted"><span className={`size-2 rounded-full ${LINK[link][1]}`} />{state?.home && `${state.home.name}. `}{LINK[link][0]}, {role} access</p>
           </div>
           {role !== "guest" && <button className="btn relative !overflow-visible !p-2.5 after:!hidden" aria-label={`Notifications, ${unread} unread`} onClick={() => setBell(true)}><Bell size={18} />{unread > 0 && <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-[#c4203e] px-1 text-[11px] text-white">{unread}</span>}</button>}
           <ThemeToggle />

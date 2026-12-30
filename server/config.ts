@@ -12,7 +12,10 @@ if (!hasFirebase && env.MQTT_URL && env.ALLOW_DEMO_MQTT !== "true") {
   throw new Error("Refusing to connect demo mode (no sign-in checks) to an external MQTT broker. Configure Firebase first.");
 }
 
+const withoutLogin = (url?: string) => url?.replace(/\/\/[^/@]*@/, "//");
+
 export const config = {
+  mqttPublicUrl: withoutLogin(env.MQTT_PUBLIC_URL || env.MQTT_URL),
   demo: !hasFirebase,
   port: Number(env.PORT || env.GATEWAY_PORT || 4001),
   // Demo mode trusts the client, so it only listens on this machine unless told otherwise.

@@ -79,7 +79,7 @@ export function HomeProvider({ children }: { children: ReactNode }) {
       const m = now.toTimeString().slice(0, 5);
       const r = m === minute ? { state: full.current!, writes: [] } : runClock(full.current!, now);
       minute = m;
-      settle({ state: meter(r.state, 10, now, sampleSolarWatts(now)), writes: r.writes });
+      settle({ state: meter(r.state, 10, now, r.state.home?.sample === false ? 0 : sampleSolarWatts(now)), writes: r.writes });
     }, 10_000);
     return () => clearInterval(t);
   }, [user, local, settle]);

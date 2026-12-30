@@ -17,7 +17,7 @@ function Overview() {
   const today = state.energy.at(-1);
   const stats = [
     { label: "Active devices", value: devices.filter((d) => d.online && d.type !== "sensor" && d.type !== "lock" && isActive(d)).length, note: `of ${devices.length}`, unit: "" },
-    { label: "Indoor temperature", value: thermo?.state.temperature ?? 0, decimals: 1, unit: "°C", note: `set to ${thermo?.state.target ?? "-"}°C` },
+    { label: "Indoor temperature", missing: !thermo?.online, value: thermo?.state.temperature ?? 0, decimals: 1, unit: "°C", note: thermo ? (thermo.online ? `set to ${thermo.state.target}°C` : "No reading yet") : "No thermostat" },
     ...(role === "guest" ? [] : [
       { label: "Power right now", value: livePower(state), unit: " W", note: `${(today?.hours.reduce((a, b) => a + b, 0) ?? 0).toFixed(1)} kWh today` },
       { label: "Unlocked doors", value: unlocked, unit: "", note: `Alarm ${state.alarm}`, bad: unlocked > 0 },
@@ -27,12 +27,18 @@ function Overview() {
 
   return (
     <Stagger className="space-y-5">
+      {!state.home && role === "owner" && (
+        <Card><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">This is a sample home</h2><p className="text-sm text-muted">Set up your own rooms and devices when you're ready.</p></div><Link href="/setup" className="btn btn-primary">Set up my home</Link></div></Card>
+      )}
+      {!devices.length && role === "owner" && (
+        <Card><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm">No devices yet. Add your first one to a room.</p><Link href="/rooms" className="btn btn-primary">Add a device</Link></div></Card>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map((s) => <Card key={s.label}><p className="text-sm text-muted">{s.label}</p><p className={`my-1 font-display text-3xl font-semibold ${"bad" in s && s.bad ? "text-bad" : ""}`}><Count value={s.value} decimals={s.decimals} />{s.unit}</p><p className="text-xs text-muted">{s.note}</p></Card>)}
+        {stats.map((s) => <Card key={s.label}><p className="text-sm text-muted">{s.label}</p><p className={`my-1 font-display text-3xl font-semibold ${"bad" in s && s.bad ? "text-bad" : ""}`}>{"missing" in s && s.missing ? "–" : <><Count value={s.value} decimals={s.decimals} />{s.unit}</>}</p><p className="text-xs text-muted">{s.note}</p></Card>)}
       </div>
       <div className="grid gap-5 xl:grid-cols-[1.1fr_1fr]">
         <Card title="Your home" action={<Link href="/rooms" className="text-sm font-semibold text-accent">Manage rooms</Link>}>
-          <div className="mx-auto max-w-xl"><FloorPlan devices={devices} onToggle={(roomId, on) => devices.filter((d) => d.roomId === roomId && d.type === "light").forEach((d) => send({ type: "device.set", id: d.id, patch: { on } }))} /></div>
+          <div className="mx-auto max-w-xl"><FloorPlan devices={devices} rooms={state.rooms} onToggle={(roomId, on) => devices.filter((d) => d.roomId === roomId && d.type === "light").forEach((d) => send({ type: "device.set", id: d.id, patch: { on } }))} /></div>
         </Card>
         <div className="min-w-0 space-y-5">
           {role !== "guest" && (

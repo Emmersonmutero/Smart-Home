@@ -21,6 +21,7 @@ export interface Device {
   online: boolean; state: DeviceState; watts: number;
   battery?: number; signal: number; lastSeen: number;
   schedules: Schedule[]; streamUrl?: string;
+  waiting?: boolean; // added, but the hardware has not reported yet
 }
 export interface Room { id: string; name: string; motionLights: boolean; nightOff: boolean }
 export type Trigger =
@@ -37,6 +38,7 @@ export interface SecurityLog { id: string; at: number; level: "info" | "warning"
 export interface Notification { id: string; at: number; level: "info" | "warning" | "critical"; title: string; body: string; read: boolean }
 export interface EnergyDay { date: string; hours: number[]; solarHours: number[]; byDevice: Record<string, number> }
 export interface HomeState {
+  home?: { name: string; sample: boolean }; // unset until the owner runs setup
   rooms: Room[]; devices: Device[]; automations: Automation[];
   alarm: AlarmMode; emergency: boolean;
   logs: SecurityLog[]; notifications: Notification[];
@@ -49,7 +51,10 @@ export type Command =
   | { type: "device.move"; id: string; roomId: string }
   | { type: "schedule.add"; id: string; time: string; on: boolean }
   | { type: "schedule.remove"; id: string; scheduleId: string }
+  | { type: "home.setup"; name: string; rooms: string[]; keepSamples: boolean }
   | { type: "room.add"; name: string }
+  | { type: "room.rename"; id: string; name: string }
+  | { type: "room.remove"; id: string }
   | { type: "room.set"; id: string; patch: Partial<Pick<Room, "motionLights" | "nightOff">> }
   | { type: "scene.run"; id: string }
   | { type: "automation.save"; automation: Automation }

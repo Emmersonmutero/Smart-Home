@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useHome } from "@/lib/client/home";
 import type { Device, DeviceState, DeviceType } from "@/lib/core/types";
 import { CameraFeed } from "./camera";
+import { ConnectDetails } from "./connect";
 import { Modal, Slider, Toggle } from "./ui";
 
 export const ICONS: Record<DeviceType, typeof Plug> = { light: Lightbulb, ac: AirVent, thermostat: Thermometer, plug: Plug, camera: Camera, lock: Lock, speaker: Speaker, curtain: Blinds, sensor: Radar };
@@ -11,6 +12,7 @@ export const ICONS: Record<DeviceType, typeof Plug> = { light: Lightbulb, ac: Ai
 export const isActive = (d: Device) => !!(d.state.on || d.state.motion || d.state.locked === false || (d.state.position ?? 0) > 0);
 export function summary(d: Device): string {
   const s = d.state;
+  if (d.waiting) return "Waiting for device";
   if (!d.online) return "Offline";
   if (d.type === "lock") return s.locked ? "Locked" : "Unlocked";
   if (d.type === "curtain") return `${s.position}% open`;
@@ -28,6 +30,7 @@ export function DeviceCard({ device: d, compact }: { device: Device; compact?: b
   const { send, role, state } = useHome();
   const [confirm, setConfirm] = useState(false);
   const [open, setOpen] = useState(false);
+  const [connect, setConnect] = useState(false);
   const [time, setTime] = useState("18:00");
   const [on, setOn] = useState(true);
   const set = (patch: DeviceState) => send({ type: "device.set", id: d.id, patch });
@@ -77,12 +80,14 @@ export function DeviceCard({ device: d, compact }: { device: Device; compact?: b
             <span>Signal {d.signal}%</span>
             <span className="flex gap-3">
               {"on" in d.state && role !== "guest" && <button className="flex cursor-pointer items-center gap-1 hover:text-ink" onClick={() => setOpen(true)}><CalendarClock size={14} /> Schedules ({d.schedules.length})</button>}
+              {role === "owner" && <button className="cursor-pointer hover:text-ink" onClick={() => setConnect(true)}>Connect</button>}
               {role === "owner" && <button className="cursor-pointer hover:text-bad" aria-label={`Remove ${d.name}`} onClick={() => window.confirm(`Remove ${d.name}?`) && send({ type: "device.remove", id: d.id })}><Trash2 size={14} /></button>}
             </span>
           </div>
         </div>
       )}
 
+      <ConnectDetails device={connect ? d : null} onClose={() => setConnect(false)} />
       <Modal open={confirm} onClose={() => setConfirm(false)} title={`Unlock ${d.name}?`}>
         <p className="mb-5 text-muted">Anyone at this door will be able to open it.</p>
         <div className="flex justify-end gap-2"><button className="btn" onClick={() => setConfirm(false)}>Keep locked</button><button className="btn btn-danger" onClick={() => { set({ locked: false }); setConfirm(false); }}>Unlock</button></div>

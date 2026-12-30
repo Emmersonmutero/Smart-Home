@@ -18,6 +18,9 @@ export function ask(input: string, state: HomeState): Reply {
   if (/^(is|are|what|how|which|did)\b/.test(q)) {
     if (/door|lock/.test(q)) {
       const open = pick("lock").filter((d) => !d.state.locked);
+      const unknown = pick("lock").filter((d) => !d.online);
+      if (unknown.length && !open.length) return reply(`I can't confirm ${unknown.map((d) => d.name).join(", ")}: no connection.`);
+      if (!pick("lock").length) return none("locks");
       return reply(open.length ? `Unlocked: ${open.map((d) => d.name).join(", ")}.` : `All doors${where} are locked.`);
     }
     if (/energy|power|using|usage|consum/.test(q)) {

@@ -1,4 +1,4 @@
-import { DEVICE_DEFAULTS, dayKey, makeDevice } from "./seed";
+import { DEFAULT_ROOMS, DEVICE_DEFAULTS, SCENES, dayKey, makeDevice } from "./seed";
 import type { Action, Actor, Automation, Command, Device, DeviceState, DeviceType, DeviceWrite, HomeState, Notification, Role, SecurityLog } from "./types";
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -6,7 +6,7 @@ export const uid = () => Math.random().toString(36).slice(2, 10);
 const GUEST_TYPES: DeviceType[] = ["light", "ac", "thermostat", "speaker", "curtain"];
 export function can(role: Role, cmd: Command, state: HomeState): boolean {
   if (role === "owner") return true;
-  if (role === "family") return !["device.add", "device.remove", "device.move", "room.add"].includes(cmd.type);
+  if (role === "family") return !["device.add", "device.remove", "device.move", "home.setup", "room.add", "room.rename", "room.remove"].includes(cmd.type);
   if (cmd.type !== "device.set") return false;
   const d = state.devices.find((x) => x.id === cmd.id);
   return !!d && GUEST_TYPES.includes(d.type);
@@ -122,6 +122,41 @@ export function execute(state: HomeState, cmd: Command, actor: Actor): Result {
       if (!name || state.rooms.length >= 20) return fail("Enter a room name");
       return ok({ ...state, rooms: [...state.rooms, { id: `room-${uid()}`, name, motionLights: false, nightOff: false }] });
     }
+    case "home.setup": {
+      if (state.home) return fail("This home is already set up");
+      const name = text(cmd.name);
+      const names = Array.isArray(cmd.rooms) ? cmd.rooms.map((r) => text(r, 24)).filter(Boolean) : [];
+      if (!name || !names.length) return fail("Name your home and pick at least one room");
+      if (names.length > 12 || new Set(names.map((n) => n.toLowerCase())).size !== names.length) return fail("Use up to 12 different room names");
+      // Built-in rooms keep their ids so the ready-made scenes still find them.
+      const rooms = names.map((n) => ({ id: (DEFAULT_ROOMS.find(([, d]) => d.toLowerCase() === n.toLowerCase())?.[0] ?? `room-${uid()}`) as string, name: n, motionLights: false, nightOff: false }));
+      const ids = new Set(rooms.map((r) => r.id));
+      const sample = cmd.keepSamples === true;
+      // Nothing should start running by itself in a home the owner has just created.
+      const automations = structuredClone(SCENES).map((a) => ({ ...a, enabled: sample, actions: a.actions.filter((x) => !x.roomId || ids.has(x.roomId)) }));
+      return ok(addLog({
+        ...state, home: { name, sample }, rooms, automations, alarm: "disarmed", emergency: false,
+        devices: sample ? state.devices.filter((d) => ids.has(d.roomId)) : [],
+        ...(!sample && { logs: [], notifications: [], energy: [] }),
+      }, `${name} set up`, actor.name));
+    }
+    case "room.rename": {
+      const name = text(cmd.name, 24);
+      if (!name || !hasRoom(cmd.id)) return fail("Enter a room name");
+      if (state.rooms.some((r) => r.id !== cmd.id && r.name.toLowerCase() === name.toLowerCase())) return fail("Another room has that name");
+      return ok({ ...state, rooms: state.rooms.map((r) => (r.id === cmd.id ? { ...r, name } : r)) });
+    }
+    case "room.remove": {
+      if (!hasRoom(cmd.id)) return fail("Room not found");
+      if (state.rooms.length === 1) return fail("A home needs at least one room");
+      if (state.devices.some((d) => d.roomId === cmd.id)) return fail("Move or remove this room's devices first");
+      const automations = state.automations.map((a) => ({
+        ...a,
+        actions: a.actions.filter((x) => x.roomId !== cmd.id),
+        ...(a.trigger.type === "motion" && a.trigger.roomId === cmd.id && { enabled: false, trigger: { type: "manual" as const } }),
+      }));
+      return ok({ ...state, automations, rooms: state.rooms.filter((r) => r.id !== cmd.id) });
+    }
     case "room.set": {
       if (!hasRoom(cmd.id)) return fail("Room not found");
       const p: Record<string, boolean> = {};
@@ -178,7 +213,7 @@ export const sampleSolarWatts = (now = new Date()) => {
 export function applyReport(state: HomeState, id: string, patch: DeviceState, online = true): Result {
   const d = state.devices.find((x) => x.id === id);
   if (!d) return { state, writes: [] };
-  let next: HomeState = { ...state, devices: state.devices.map((x) => (x.id === id ? { ...x, online, lastSeen: Date.now(), state: { ...x.state, ...patch } } : x)) };
+  let next: HomeState = { ...state, devices: state.devices.map((x) => (x.id === id ? { ...x, online, waiting: online ? undefined : x.waiting, lastSeen: Date.now(), state: { ...x.state, ...patch } } : x)) };
   let writes: DeviceWrite[] = [];
   if (d.online && !online) next = notify(next, "Device offline", `${d.name} stopped responding.`, "warning");
   if ("locked" in patch && patch.locked !== d.state.locked) next = addLog(next, `${d.name} ${patch.locked ? "locked" : "unlocked"}`, "device", patch.locked ? "info" : "warning");

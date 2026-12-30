@@ -51,3 +51,24 @@ test("metering accumulates energy for today", () => {
   const after = meter(s, 3600, now);
   assert.ok(after.energy.at(-1)!.hours[now.getHours()]! > s.energy.at(-1)!.hours[now.getHours()]!);
 });
+
+test("owner can set up an empty home once", () => {
+  const cmd = { type: "home.setup" as const, name: "Moyo home", rooms: ["Kitchen", "Study"], keepSamples: false };
+  assert.ok(execute(seedState(), cmd, { name: "F", role: "family" }).error);
+  const r = execute(seedState(), cmd, owner);
+  assert.equal(r.state.devices.length, 0);
+  assert.deepEqual(r.state.rooms.map((x) => x.name), ["Kitchen", "Study"]);
+  assert.equal(r.state.rooms[0]!.id, "kitchen");
+  assert.ok(r.state.automations.every((a) => !a.enabled));
+  assert.ok(execute(r.state, cmd, owner).error);
+});
+
+test("a room with devices cannot be removed", () => {
+  assert.ok(execute(seedState(), { type: "room.remove", id: "kitchen" }, owner).error);
+});
+
+test("an unreachable lock is never reported as locked", () => {
+  const s = seedState();
+  s.devices = s.devices.map((d) => (d.type === "lock" ? { ...d, online: false } : d));
+  assert.match(ask("are the doors locked?", s).text, /can't confirm/);
+});

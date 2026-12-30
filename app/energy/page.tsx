@@ -31,7 +31,7 @@ function Energy() {
       <div className="flex flex-wrap gap-2" role="group" aria-label="Time range">
         {(Object.keys(RANGES) as (keyof typeof RANGES)[]).map((k) => <button key={k} aria-pressed={range === k} className={`btn ${range === k ? "btn-primary" : ""}`} onClick={() => setRange(k)}>{RANGES[k][0]}</button>)}
       </div>
-      {DEMO && <p className="text-sm text-muted">Demo data: history and solar output are samples.</p>}
+      {DEMO && state.home?.sample !== false && <p className="text-sm text-muted">Demo data: history and solar output are samples.</p>}
       <div className="grid gap-3 sm:grid-cols-3">{stats.map(([label, v, unit]) => <Card key={label}><p className="text-sm text-muted">{label}</p><p className="font-display text-3xl font-semibold"><Count value={v} decimals={unit === "%" ? 0 : 1} />{unit}</p></Card>)}</div>
       <Card title="Consumption and solar (kWh)" action={<button className="text-sm font-semibold text-accent" onClick={() => setTable(!table)}>{table ? "Show chart" : "Show table"}</button>}>
         {table ? (

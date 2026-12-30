@@ -47,10 +47,12 @@ export const SCENES: Automation[] = [
     actions: [{ deviceType: "light", patch: { on: false } }, { deviceType: "light", roomId: "garden", patch: { on: true, brightness: 40 } }, { deviceType: "plug", patch: { on: false } }, { deviceType: "ac", patch: { on: false } }, { deviceType: "lock", patch: { locked: true } }, { deviceType: "thermostat", patch: { target: 16 } }, { deviceType: "camera", patch: { on: true, recording: true } }] },
 ];
 
+export const DEFAULT_ROOMS = [["living", "Living room"], ["bedroom", "Bedroom"], ["kitchen", "Kitchen"], ["garage", "Garage"], ["garden", "Garden"]] as const;
+
 export function seedState(now = new Date()): HomeState {
   return {
-    rooms: [["living", "Living room"], ["bedroom", "Bedroom"], ["kitchen", "Kitchen"], ["garage", "Garage"], ["garden", "Garden"]]
-      .map(([id, name]) => ({ id: id!, name: name!, motionLights: false, nightOff: false })),
+    rooms: DEFAULT_ROOMS
+      .map(([id, name]) => ({ id: id as string, name: name as string, motionLights: false, nightOff: false })),
     devices: [
       makeDevice("light-living", "Ceiling light", "light", "living", { on: true }),
       makeDevice("ac-living", "Living AC", "ac", "living"),

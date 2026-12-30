@@ -74,7 +74,13 @@ export async function startGateway() {
   async function command(session: Session, cmd: Command) {
     const r = execute(state, cmd, session);
     if (r.error) throw new Error(r.error);
-    commit(r.state);
+    let next = r.state;
+    if (cmd.type === "device.add" && !config.simulate) {
+      // Real hardware: show the device as waiting until it first reports.
+      const known = new Set(state.devices.map((d) => d.id));
+      next = { ...next, devices: next.devices.map((d) => (known.has(d.id) ? d : { ...d, online: false, waiting: true })) };
+    }
+    commit(next);
     await dispatch(r.writes);
   }
 
@@ -86,7 +92,11 @@ export async function startGateway() {
     const m = now.toTimeString().slice(0, 5);
     if (m !== minute) { minute = m; apply(runClock(state, now)); }
   }, 5000);
-  const metering = setInterval(() => commit(meter(state, 30, new Date(), Date.now() - solar.at < 300_000 ? solar.watts : 0)), 30_000);
+  const metering = setInterval(() => {
+    // Simulated sunshine belongs to the sample home only.
+    const fake = config.simulate && state.home?.sample === false;
+    commit(meter(state, 30, new Date(), !fake && Date.now() - solar.at < 300_000 ? solar.watts : 0));
+  }, 30_000);
 
   // ---- REST ----
   const attempts = new Map<string, { n: number; reset: number }>();
@@ -164,6 +174,10 @@ export async function startGateway() {
         for (const [ws, c] of clients) if (c.session.email === email.toLowerCase()) ws.close(4001, "Access removed");
         return json(200, { ok: true });
       }
+    }
+    if (is("GET", "/api/setup")) {
+      if (session.role !== "owner") return json(403, { error: "Owner access required" });
+      return json(200, { homeId: config.homeId, simulate: config.simulate, brokerUrl: config.mqttPublicUrl ?? null });
     }
     if (is("POST", "/api/system")) {
       if (session.role !== "owner") return json(403, { error: "Owner access required" });

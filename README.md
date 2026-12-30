@@ -45,3 +45,12 @@ All variables are optional for browser demo mode. See `.env.example` for the ful
 - Offline mode shows the last known state. Lock, alarm, and scene commands are never queued offline.
 - `/privacy` and `/terms` are drafts pending owner review.
 - This is not a certified alarm system and does not contact emergency services.
+
+## Set up a home
+
+1. Sign in as the owner and choose **Set up my home** on the dashboard (`/setup`). Name the home, pick rooms, and start empty.
+2. In **Rooms**, add each device. Rooms can be renamed, and removed once empty.
+3. With real hardware, give the installer the **Connect** details shown for each device. It shows "Waiting for device" until it first reports.
+
+Without a gateway this is a simulation saved in that browser. One gateway serves one home.
+
